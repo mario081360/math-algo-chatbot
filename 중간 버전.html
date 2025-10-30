@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>문제집 추천 알고리즘</title>
+<style>
+body {
+font-family: "Noto Sans KR", sans-serif;
+background-color: #f5f5f5;
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100vh;
+}
+.chat-container {
+width: 400px;
+background: white;
+border-radius: 10px;
+box-shadow: 0 0 10px rgba(0,0,0,0.1);
+padding: 20px;
+}
+.chat-box {
+height: 400px;
+overflow-y: auto;
+border: 1px solid #ddd;
+padding: 10px;
+border-radius: 8px;
+margin-bottom: 10px;
+white-space: pre-line;
+}
+.bot, .user {
+margin: 10px 0;
+padding: 10px;
+border-radius: 8px;
+}
+.bot {
+background-color: #e6f2ff;
+}
+.user {
+background-color: #d9f7be;
+text-align: right;
+}
+button {
+margin: 5px;
+padding: 8px 12px;
+border: none;
+background-color: #4CAF50;
+color: white;
+border-radius: 5px;
+cursor: pointer;
+}
+button:hover {
+background-color: #45a049;
+}
+</style>
+</head>
+<body>
+<div class="chat-container">
+<h2>📘 문제집 추천 알고리즘</h2>
+<div class="chat-box" id="chat-box"></div>
+<div id="options"></div>
+</div>
+
+<script>
+const chatBox = document.getElementById("chat-box");
+const optionsDiv = document.getElementById("options");
+
+let selectedSubject = null;
+let selectedType = null;
+let selectedLevel = null;
+
+// ✅ 문제집 데이터 (이미지 기반 정리, ? 제외)
+const bookData = {
+"개념서": {
+1: ["수력충전", "개념쎈 라이트", "디딤돌 수학"],
+2: ["개념원리", "수학의 정석", "수학의 바이블", "마플 교과서", "시발점"],
+3: ["한완수", "다정수학"],
+4: ["개념때려잡기"],
+5: []
+},
+"유형서": {
+1: ["rpm", "개념플러스 유형", "수학의 바이블 유형"],
+2: ["쎈", "마플시너지", "올림포스 유형", "쎈 라이트", "팔공심어요"],
+3: ["1등급수학", "수특", "시빌리삼"],
+4: ["뉴런·시냅스", "이해원"],
+5: ["설맞이", "4의 규칙", "문해전"]
+},
+"심화서": {
+1: [],
+2: [],
+3: [],
+4: [],
+5: []
+}
+};
+
+// 메시지 출력 함수
+function addMessage(sender, text) {
+const msg = document.createElement("div");
+msg.classList.add(sender);
+msg.textContent = text;
+chatBox.appendChild(msg);
+chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function clearOptions() {
+optionsDiv.innerHTML = "";
+}
+
+function showOptions(options, callback) {
+clearOptions();
+options.forEach(option => {
+const btn = document.createElement("button");
+btn.textContent = option;
+btn.onclick = () => callback(option);
+optionsDiv.appendChild(btn);
+});
+}
+
+// 1단계: 과목 선택
+function startChat() {
+addMessage("bot", "안녕하세요! 👋 원하시는 과목을 선택해 주세요.");
+showOptions(["수1", "수2", "미적", "확통"], subject => {
+selectedSubject = subject;
+addMessage("user", subject);
+askBookType();
+});
+}
+
+// 2단계: 책 종류 선택
+function askBookType() {
+addMessage("bot", "좋아요! 어떤 종류의 문제집을 원하시나요?");
+showOptions(["개념서", "유형서", "심화서"], type => {
+selectedType = type;
+addMessage("user", type);
+askDifficulty();
+});
+}
+
+// 3단계: 난이도 선택
+function askDifficulty() {
+addMessage("bot", "난이도를 1에서 5 사이의 정수로 선택해주세요 (1이 가장 쉬움).");
+showOptions(["1", "2", "3", "4", "5"], level => {
+selectedLevel = parseInt(level);
+addMessage("user", level);
+recommendBook();
+});
+}
+
+// 4단계: 추천 로직
+function recommendBook() {
+clearOptions();
+addMessage("bot", `📘 선택 요약:
+과목: ${selectedSubject}
+종류: ${selectedType}
+난이도: ${selectedLevel}`);
+
+const typeData = bookData[selectedType];
+const recommendations = typeData ? typeData[selectedLevel] : null;
+
+if (recommendations && recommendations.length > 0) {
+addMessage("bot", `🔎 추천 문제집:\n- ${recommendations.join("\n- ")}`);
+} else {
+addMessage("bot", "❗죄송합니다. 난이도에 맞는 문제집이 없습니다.");
+}
+}
+
+// 시작
+startChat();
+</script>
+</body>
+</html>
